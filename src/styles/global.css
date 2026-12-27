@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+
+@import './tokens/colors.css';
+@import './tokens/typography.css';
+@import './tokens/radius.css';
+@import './tokens/spacing.css';
+@import './tokens/layout.css';
+
+/* 只掃描前端程式碼，避免把令牌定義裡的字串誤判為類名 */
+@source "../client";
+
+@utility page-container {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--spacing-page-gutter);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ds-gray-alpha-800) transparent;
+  }
+
+  /* 讓 UA 控件（select、textarea、原生彈窗）跟隨深淺色，避免深色模式下出現白底控件 */
+  :root {
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+    }
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--geist-background);
+    color: var(--ds-gray-1000);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--ds-focus-color);
+    outline-offset: 0;
+  }
+}
+
+::selection {
+  background-color: var(--ds-gray-1000);
+  color: var(--geist-background);
+}

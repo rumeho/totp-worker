@@ -1,0 +1,41 @@
+/*
+ * 布局令牌：页面容器、双栏网格、Header 高度与侧栏吸顶位置。
+ * 所有推导尺寸都引用这里的命名值，调整侧栏或正文列宽时只改一处。
+ */
+
+:root {
+  /* 双栏：侧栏固定列 + 文章列，两列间隔由 grid 的 gap 承担 */
+  --grid-sidebar: var(--spacing-sidebar-width)
+    minmax(0, var(--container-article));
+
+  /* 侧栏小节：图标列 + 内容列，列宽由图标自身决定，标题与列表项共用内容列 */
+  --grid-sidebar-section: auto 1fr;
+}
+
+@theme {
+  --spacing-sidebar-width: 220px;
+  --spacing-sidebar-gap: 60px;
+  --spacing-page-gutter: 20px;
+
+  --spacing-page-inline: calc(var(--spacing-page-gutter) * 2);
+
+  /* 内容区上下留白，Header 底部与侧栏吸顶位置都依赖它 */
+  --spacing-content-block: calc(var(--spacing) * 8);
+
+  /* 正文列宽，适配中文约 40 字/行 */
+  --container-article: 720px;
+
+  --container-page: calc(
+    var(--spacing-sidebar-width) + var(--spacing-sidebar-gap) +
+      var(--container-article) + var(--spacing-page-inline)
+  );
+
+  /* Header 内容高度（h-14）与含下边框的总高 */
+  --spacing-header-content: calc(var(--spacing) * 14);
+  --spacing-header-height: calc(var(--spacing-header-content) + 1px);
+
+  /* 侧栏吸顶：Header 底边 + 内容区上留白，与主列首行对齐 */
+  --spacing-sidebar-top: calc(
+    var(--spacing-header-height) + var(--spacing-content-block)
+  );
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "totp",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-25",
+  "observability": {
+    "enabled": true,
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "totp",
+      "database_id": "536f7f73-4bdc-4d50-900a-aef817d3222d",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "TOTP_STREAM",
+        "class_name": "TOTPStreamDO",
+      },
+    ],
+  },
+  "exports": {
+    "TOTPStreamDO": {
+      "type": "durable-object",
+      "storage": "sqlite",
+    },
+  },
+}

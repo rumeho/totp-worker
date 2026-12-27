@@ -1,0 +1,15 @@
+/*
+ * Geist 间距与尺寸令牌。Geist 的 --geist-space 为 4px 基准，与 Tailwind 默认间距刻度逐档重合，
+ * 因此沿用 Tailwind 刻度类（p-4 / gap-6 …），不再另造一套间距体系；
+ * 页面容器、双栏网格与 Header 高度见 layout.css。
+ */
+
+@theme {
+  --spacing: 4px;
+
+  /* 首篇大图高度上限，超过则由 object-cover 裁切 */
+  --spacing-featured: 300px;
+
+  /* 与文字同排的图标，随字号缩放 */
+  --spacing-icon-inline: 1.25em;
+}
