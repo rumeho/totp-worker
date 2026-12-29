@@ -8,7 +8,7 @@ export interface AccountGrid {
     createActions: (account: AccountMeta) => CardActions,
   ): void;
   updateCodes(items: CodeItem[]): void;
-  tick(now: number): void;
+  tick(): void;
 }
 
 export function renderAccountGrid(): AccountGrid {
@@ -53,12 +53,12 @@ export function renderAccountGrid(): AccountGrid {
     },
     updateCodes(items: CodeItem[]): void {
       for (const item of items) {
-        cards.get(item.id)?.update(item.code, item.expiresAt);
+        cards.get(item.id)?.update(item.code, item.expiresInMs);
       }
     },
-    tick(now: number): void {
+    tick(): void {
       for (const card of cards.values()) {
-        card.tick(now);
+        card.tick();
       }
     },
   };

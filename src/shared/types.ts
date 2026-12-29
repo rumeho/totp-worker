@@ -13,8 +13,12 @@ export interface AccountMeta {
 export interface CodeItem {
   id: string;
   code: string;
-  /** 該碼失效的絕對時間（epoch ms），前端倒計時以它為準 */
-  expiresAt: number;
+  /**
+   * 自伺服器送出此訊息起算，該碼剩餘的有效毫秒數。
+   * 刻意使用相對量：前端只做本地遞減即可，
+   * 不受瀏覽器與伺服器時鐘偏移影響，也不在傳輸中暴露絕對時間。
+   */
+  expiresInMs: number;
 }
 
 export type ServerMessage =

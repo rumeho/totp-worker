@@ -1,6 +1,7 @@
 import type { ServerMessage } from '../../shared/types';
 
-const MAX_RETRY_DELAY_MS = 30_000;
+const MAX_RETRY_DELAY_MS = 60_000;
+const BASE_RETRY_DELAY_MS = 1_000;
 
 export function connectStream(
   onMessage: (message: ServerMessage) => void,
@@ -32,7 +33,12 @@ export function connectStream(
   };
 
   const scheduleReconnect = (): void => {
-    const delay = Math.min(1000 * 2 ** retryCount, MAX_RETRY_DELAY_MS);
+    const base = Math.min(
+      BASE_RETRY_DELAY_MS * 2 ** retryCount,
+      MAX_RETRY_DELAY_MS,
+    );
+    // 加入 ±30% 抖動，避免多個客戶端同時重連形成風暴
+    const delay = base * (0.7 + Math.random() * 0.6);
     retryCount += 1;
     timer = window.setTimeout(open, delay);
   };

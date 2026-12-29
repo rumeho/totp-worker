@@ -105,4 +105,4 @@ connectStream((message: ServerMessage) => {
   grid.updateCodes(message.items);
 });
 
-window.setInterval(() => grid.tick(Date.now()), 1000);
+window.setInterval(() => grid.tick(), 1000);

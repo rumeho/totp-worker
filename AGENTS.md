@@ -66,10 +66,17 @@ scripts/dev.mjs            # 開發行程管理：同時起 vite watch 與 wrang
 ## 7. WebSocket 協議
 
 - 承載：Durable Object + Hibernation API（`ctx.acceptWebSocket`），非普通 Worker（isolate 回收會斷連）。
-- 伺服器消息：`accounts`（元信息+初始碼）、`codes`（每個週期邊界一次，含 `expiresAt` 絕對毫秒）。
+- 伺服器消息：`accounts`（元信息+初始碼）、`codes`（每個週期邊界一次）。
+- 碼的有效期只以**相對剩餘毫秒** `expiresInMs` 傳輸，不傳絕對時間：
+  前端據此本地遞減，故不受瀏覽器與伺服器時鐘偏移影響，傳輸層也不暴露伺服器時鐘。
 - 客戶端消息：僅 `ping`（由 `setWebSocketAutoResponse` 自動回 `pong`，不喚醒 DO）。
-- DO 用 `alarm` 排程到下一個週期邊界喚醒，生成新碼後廣播給所有 socket，再排下一次 alarm。
-- 前端倒計時由 `expiresAt` 本地計算；服務端**不**做每秒推送。
+- DO 用 `alarm` 排程到下一個週期邊界喚醒，生成新碼後廣播給所有 socket，再排下一次 alarm；
+  邊界取所有賬戶中最早者，且必須涵蓋每個賬戶的切換點。
+- 前端倒計時由 `expiresInMs` 本地計算（`performance.now()` 單調時鐘）；服務端**不**做每秒推送。
+- `webSocketClose` 只回應合法 close code：1004/1005/1006/1015 屬 RFC 6455 保留碼，必須無參數關閉，
+  否則 runtime 會擲 `InvalidAccessError`。
+- DO `fetch()` 先載入賬戶再 `acceptWebSocket()`：載入失敗回 500 JSON，不留下已接受卻無資料的幽靈連線。
+- 最後一個 socket 關閉時 `deleteAlarm()`，避免無連線時 DO 仍被喚醒。
 
 ## 8. 請求與 D1 操作數優化
 
@@ -82,7 +89,8 @@ scripts/dev.mjs            # 開發行程管理：同時起 vite watch 與 wrang
 
 - DO 內緩存賬戶列表，寫操作後由 Worker 透過 DO RPC 主動失效；禁止每次廣播都讀 D1。
 - 讀取一律單條 SQL（必要時 `IN (...)` 或 `db.batch`）批量取回，禁止 N+1 查詢。
-- 靜態資源由 Cloudflare 邊緣直接返回，不經 Worker。
+- 靜態資源由 Cloudflare 邊緣直接返回，不經 Worker（含根路徑 `favicon.ico`，避免落到 SPA fallback 進 Worker）。
+- WS 僅一條連線承載所有碼流，不得另開輪詢或心跳請求。
 
 ## 9. UI 規範
 
@@ -130,7 +138,8 @@ Ctrl+C 會連帶收掉兩者與其子行程（esbuild、workerd），不得留�
 | apiFetch                                                                                   | client/lib/api.ts         | REST 調用封裝（含錯誤處理）                             |
 | connectStream                                                                              | client/lib/stream.ts      | WS 客戶端：重連退避、消息分發                           |
 | copyText                                                                                   | client/lib/clipboard.ts   | 剪貼板寫入（含 fallback）                               |
-| formatCountdown                                                                            | client/lib/format.ts      | 由 `expiresAt` 格式化剩餘秒數                           |
+| formatCountdown                                                                            | client/lib/format.ts      | 由剩餘毫秒格式化剩餘秒數                                |
+| createCountdown                                                                            | client/lib/countdown.ts   | 以 `performance.now()` 追蹤本地倒計時截止時刻           |
 | renderAccountCard                                                                          | client/ui/card.ts         | 賬戶卡片 DOM（點擊複製 + 倒計時）                       |
 | renderAccountGrid / renderEmptyState                                                       | client/ui/list.ts         | 網格列表與空態                                          |
 | renderAccountForm                                                                          | client/ui/form.ts         | 新增/編輯表單                                           |

@@ -1,11 +1,11 @@
 import type { AccountMeta } from '../../shared/types';
 import { copyText } from '../lib/clipboard';
-import { formatCountdown } from '../lib/format';
+import { createCountdown } from '../lib/countdown';
 
 export interface AccountCard {
   element: HTMLElement;
-  update(code: string, expiresAt: number): void;
-  tick(now: number): void;
+  update(code: string, expiresInMs: number): void;
+  tick(): void;
 }
 
 export interface CardActions {
@@ -26,6 +26,8 @@ export function renderAccountCard(
   element.tabIndex = 0;
   element.dataset['id'] = meta.id;
 
+  const countdown = createCountdown();
+
   const header = document.createElement('div');
   header.className = 'flex items-start justify-between gap-4';
 
@@ -38,10 +40,10 @@ export function renderAccountCard(
   account.textContent = meta.account;
   title.append(issuer, account);
 
-  const countdown = document.createElement('div');
-  countdown.className = 'text-label-13 text-gray-700';
+  const countdownText = document.createElement('div');
+  countdownText.className = 'text-label-13 text-gray-700';
 
-  header.append(title, countdown);
+  header.append(title, countdownText);
 
   const code = document.createElement('div');
   code.className = 'mt-3 font-mono text-heading-32 text-gray-1000';
@@ -62,7 +64,6 @@ export function renderAccountCard(
   element.append(header, code, footer);
 
   let currentCode = '';
-  let expiresAt = 0;
 
   const copy = async (): Promise<void> => {
     if (!currentCode) return;
@@ -95,14 +96,14 @@ export function renderAccountCard(
 
   return {
     element,
-    update(nextCode: string, nextExpiresAt: number): void {
+    update(nextCode: string, expiresInMs: number): void {
       currentCode = nextCode;
-      expiresAt = nextExpiresAt;
       code.textContent = nextCode;
-      countdown.textContent = formatCountdown(nextExpiresAt);
+      countdown.set(expiresInMs);
+      countdownText.textContent = countdown.text();
     },
-    tick(now: number): void {
-      countdown.textContent = formatCountdown(expiresAt, now);
+    tick(): void {
+      countdownText.textContent = countdown.text();
     },
   };
 }
